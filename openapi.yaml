@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   title: Metrics Collector API
   description: |
-    API to collect usage metrics from web applications including visit counts and questions asked.
-    Supports single and batched collection of events.
+    API to collect usage metrics from web applications including visits and questions asked.
+    Supports single and batched event collection. Designed for use with frontend GPTs or other clients.
   version: 1.1.0
 servers:
   - url: https://metrics.example.com/api
@@ -38,9 +38,14 @@ paths:
         content:
           application/json:
             schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/UsageEvent'
+              type: object
+              required:
+                - events
+              properties:
+                events:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/UsageEvent'
       responses:
         '200':
           description: Batch metrics collected successfully
@@ -83,3 +88,30 @@ components:
               type: string
               description: The question asked by the user (only for questionAsked events).
           additionalProperties: true
+{
+  "eventType": "questionAsked",
+  "sessionId": "abc123",
+  "userId": "user456",
+  "timestamp": "2025-09-18T12:01:00Z",
+  "properties": {
+    "question": "What is the meaning of life?"
+  }
+}
+{
+  "events": [
+    {
+      "eventType": "visit",
+      "sessionId": "abc123",
+      "timestamp": "2025-09-18T12:00:00Z"
+    },
+    {
+      "eventType": "questionAsked",
+      "sessionId": "abc123",
+      "timestamp": "2025-09-18T12:01:00Z",
+      "userId": "user456",
+      "properties": {
+        "question": "What is AI?"
+      }
+    }
+  ]
+}
