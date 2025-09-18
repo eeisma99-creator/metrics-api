@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: Metrics Collector API
+  description: |
+    API to collect usage metrics from web applications including visit counts and questions asked.
+    Supports single and batched collection of events.
+  version: 1.1.0
+servers:
+  - url: https://metrics.example.com/api
+    description: Production metrics collection server
+paths:
+  /collect:
+    post:
+      operationId: collectMetric
+      summary: Collect a single usage event.
+      description: Sends a single usage event like a visit or a question asked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageEvent'
+      responses:
+        '200':
+          description: Metric collected successfully
+        '400':
+          description: Invalid request
+        '500':
+          description: Server error
+
+  /collect/batch:
+    post:
+      operationId: collectBatchMetrics
+      summary: Collect multiple usage events in a single request.
+      description: Sends an array of usage events like visits and questions for batching.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/UsageEvent'
+      responses:
+        '200':
+          description: Batch metrics collected successfully
+        '400':
+          description: Invalid batch request
+        '500':
+          description: Server error
+
+components:
+  schemas:
+    UsageEvent:
+      type: object
+      required:
+        - eventType
+        - sessionId
+        - timestamp
+      properties:
+        eventType:
+          type: string
+          enum:
+            - visit
+            - questionAsked
+          description: The type of event being recorded.
+        sessionId:
+          type: string
+          description: Unique session identifier.
+        userId:
+          type: string
+          nullable: true
+          description: Optional user identifier.
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO 8601 formatted timestamp of the event.
+        properties:
+          type: object
+          description: Optional event-specific data.
+          properties:
+            question:
+              type: string
+              description: The question asked by the user (only for questionAsked events).
+          additionalProperties: true
